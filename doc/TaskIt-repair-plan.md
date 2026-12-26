@@ -8,10 +8,10 @@ These fixes can land independently. Each branch starts from Pharo15.
 
 | Change | Failure | Test |
 | --- | --- | --- |
-| [Return the worker after a handled error](https://github.com/avwohl/pharo/tree/fix-taskit-worker-return) | A task raises an error. The worker stays alive but never returns to the available workers in `TKTWorkerPool`. | In a pool of one, the handler receives the error and the next future returns 42. |
-| [Limit a timeout to its own task](https://github.com/avwohl/pharo/tree/fix-taskit-task-timeout) | A failed task can still appear to run. Its timer can cancel the next task on the same worker. A timeout can also leave a worker asleep on a semaphore. | After an error or a timeout, check that the worker can run the next task. |
+| [#20797 · Return the worker after a handled error](https://github.com/pharo-project/pharo/pull/20797) | A task raises an error. The worker stays alive but never returns to the available workers in `TKTWorkerPool`. | In a pool of one, the handler receives the error and the next future returns 42. |
+| [#20798 · Limit a timeout to its own task](https://github.com/pharo-project/pharo/pull/20798) | A failed task can still appear to run. Its timer can cancel the next task on the same worker. A timeout can also leave a worker asleep on a semaphore. | After an error or a timeout, check that the worker can run the next task. |
 
-I tested the two fixes separately with Pharo 15 build 355 on macOS arm64. All 110 TaskIt tests for the worker fix and all 111 for the timeout fix passed on both Cog and iospharo. With both fixes, all 112 tests passed on each VM.
+I tested the two fixes separately with Pharo 15 build 355 on macOS arm64. All 110 TaskIt tests for the worker fix and all 111 for the timeout fix passed on both Cog and iospharo. With both fixes, all 112 tests passed on each virtual machine (VM).
 
 ## Next steps
 
@@ -31,3 +31,5 @@ I tested the two fixes separately with Pharo 15 build 355 on macOS arm64. All 11
 - [AtomicSharedQueue wakeups, PR #20569](https://github.com/pharo-project/pharo/pull/20569) covers a reader that can stay asleep while work remains in the queue. The two initial TaskIt fixes work without this change.
 - [Earlier common pool changes, PR #20634](https://github.com/pharo-project/pharo/pull/20634) protect workers as they wake. A worker that already holds a task can still wait on another semaphore.
 - **Process state in the image.** A process can resume while a caller checks its old context. `Process>>state` can then report that a live worker has terminated. I reproduced this on both VMs. This needs a separate review because callers outside TaskIt also use that method.
+
+[View the plan on awohl.com](https://www.awohl.com/smalltalk/taskit/)
